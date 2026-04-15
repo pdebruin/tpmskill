@@ -141,7 +141,7 @@ gets shared back to stakeholders. When you spot these deliverable
 pipelines, surface them as a single highlight that tells the full arc
 rather than listing each artifact separately.
 
-Good: "Analyzed MCP advocacy meeting transcript, produced marketing plan
+Good: "Analyzed advocacy meeting transcript, produced marketing plan
 and one-pager, shared with stakeholders via OneDrive."
 Bad: Three separate bullets for the transcript commit, the document edit,
 and the email share.
@@ -171,10 +171,10 @@ related items rather than listing them separately (e.g., a newsletter
 that is part of a broader GTM effort belongs in the GTM highlight, not
 as its own bullet).
 
-Good: "Built M365 Copilot plugin for Learn MCP Server, making Learn
-content reachable from M365 Chat for the first time."
+Good: "Built M365 Copilot plugin for the docs MCP server, making
+documentation reachable from M365 Chat for the first time."
 Bad: "Built and shipped a new M365 Copilot declarative agent backed by
-Learn MCP Server from initial commit through strategic framing and
+a docs MCP server from initial commit through strategic framing and
 technical documentation in two days."
 
 Lead with the single biggest accomplishment.
@@ -186,8 +186,8 @@ decisions into one item (e.g., if three meetings drove the same strategic
 pivot, that is one decision, not three). Each item names the forum and
 the outcome.
 
-Example: "Azure Essentials working group (Apr 1-14): paused Azure Copilot
-workstream, redirected to GitHub Copilot where agent skills are supported."
+Example: "Architecture working group (Apr 1-14): paused one workstream,
+redirected to a different agent surface where skills are supported."
 
 If no clear decisions were made, omit this section.
 
@@ -203,10 +203,10 @@ Each deliverable should include:
   not the full distribution list. Use recipient count only where it
   signals reach (e.g., a newsletter sent to ~40 people).
 
-Good: "learn-mcp-foundry-local: local AI doc assistant using Foundry
-Local + Learn MCP Server (Apr 10, shared with Azure Essentials group)"
-Bad: "learn-mcp-foundry-local: 2 commits, shared with Ben Brauer,
-Sarah Luck, Tony Korolis, Erik Weis, Sarah Gaspari, Priyanka Wilkins"
+Good: "local-doc-assistant: on-device AI doc assistant using local
+inference + docs MCP server (Apr 10, shared with architecture group)"
+Bad: "local-doc-assistant: 2 commits, shared with Alice, Bob, Carol,
+Dave, Eve, Frank"
 
 For GitHub repos: focus on what the repo is about (from its README and
 commit messages), not commit counts. A new repo that demonstrates a

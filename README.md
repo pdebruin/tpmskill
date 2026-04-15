@@ -28,6 +28,7 @@ This skill queries two MCP servers for activity data. You need them connected to
 |--------|-----------|-----------------|
 | GitHub | [github/github-mcp-server](https://github.com/github/github-mcp-server) | Commits, PRs, issues |
 | WorkIQ (Microsoft 365) | [microsoft/work-iq-mcp](https://github.com/microsoft/work-iq-mcp) | Emails, meetings, Teams messages, files |
+| Azure DevOps (optional) | ADO MCP server if available | Work items, state transitions |
 
 The skill gracefully handles missing sources. If a server is not connected, it notes the gap and summarizes what is available.
 
@@ -53,8 +54,18 @@ You can also provide optional context:
 ## Example Output
 
 Top Highlights
-- Merged the auth module PR in learn-mcp-server after 3 rounds of review.
-- Led the MCP strategy review with 8 participants; agreed to prioritize registry placement.
-- Finalized the partner rollout plan document and shared with stakeholders.
+- Drove the docs server from internal capability to GTM-ready: analyzed meeting transcripts, produced marketing strategy and one-pager, sent a cross-org newsletter.
+- Built a declarative M365 Copilot agent that packages the docs server for end users in the agent store.
+- Built a local AI doc assistant using on-device inference with tool calling to the docs server.
 
-By the Numbers: 3 PRs merged, 5 issues closed, 8 meetings, 14 emails sent, 17 commits
+Key Decisions
+- Architecture working group (Apr 1-14): paused one workstream, redirected to a different agent surface where skills are supported.
+
+Deliverables
+- m365-docs-plugin: declarative M365 Copilot Chat agent backed by the docs server (Apr 13-14, shared with product team)
+- local-doc-assistant: on-device inference proof of concept using Foundry Local (Apr 10, shared with architecture group)
+- Marketing one-pager and strategy doc (Apr 2-10, shared with stakeholder group)
+- Newsletter update (Apr 10, sent to ~40 recipients across product, advocacy, and partner teams)
+
+Collaboration
+Worked primarily async with the marketing and architecture groups. Three meetings drove the key decisions; the rest happened through shared documents with edit permissions and targeted Teams posts.

@@ -1,16 +1,16 @@
-# Recap My Week — Agent Skill Requirements
+# Recap My Week -- Agent Skill Requirements
 
 ## Overview
 
-An agent skill that generates a concise recap of the user's work activity over a configurable time period. Designed to be **portable and reusable** by anyone — not tied to a specific role or user.
+An agent skill that generates a concise recap of the user's work activity over a configurable time period. Designed to be portable and reusable by anyone -- not tied to a specific role or user.
 
 Loosely inspired by [recap-my-week](https://github.com/pamelafox/recap-my-week) but scoped differently.
 
 ## Design Principles
 
-- **Portable:** The skill is generic. User-specific preferences (communication style, role context, etc.) belong in the user's `copilot-instructions.md`, not in the skill.
-- **Auto-discovery:** The skill resolves the authenticated user's identity from GitHub MCP tools and WorkIQ — no username configuration needed.
-- **Graceful degradation:** Works with partial data; skips unavailable sources.
+- Portable: The skill is generic. User-specific preferences (communication style, role context, etc.) belong in the user's copilot-instructions.md, not in the skill.
+- Auto-discovery: The skill resolves the authenticated user's identity from GitHub MCP tools and WorkIQ -- no username configuration needed.
+- Graceful degradation: Works with partial data; skips unavailable sources.
 
 ## Core Requirements
 
@@ -19,101 +19,99 @@ Loosely inspired by [recap-my-week](https://github.com/pamelafox/recap-my-week) 
 When invoked, the skill accepts:
 
 - Time period (required if not defaulted): e.g., "last 7 days", "since Monday", "April 1-7". Defaults to last 7 days if not specified.
-- Main initiatives (optional): the user can describe their current projects or focus areas to help the skill contextualize activity. If not provided, the skill infers context from the data or from a local work context folder if available.
-- Communication style (optional): the user can describe how they want the recap written (e.g., "direct and concise", "detailed narrative"). If not provided, the skill falls back to copilot-instructions.md, then to built-in defaults.
+- Main initiatives (optional): projects or focus areas to help contextualize activity. If not provided, the skill infers context from the data or from a local work context folder if available.
+- Communication style (optional): how the user wants the recap written. If not provided, the skill falls back to copilot-instructions.md, then to built-in defaults.
 
 ### Execution Flow
 
 The skill follows three steps:
 
-1. Gather activity data from all sources in parallel (WorkIQ, GitHub, and optionally local context). Do not query sources sequentially.
-2. Identify top highlights by reviewing all gathered data and selecting the most meaningful items.
+1. Gather activity data from all sources in parallel (WorkIQ, GitHub, ADO, and optionally local context). Do not query sources sequentially.
+2. Identify top highlights by reviewing all gathered data, detecting cross-source deliverable pipelines, and selecting the 3 most meaningful items.
 3. Write and deliver the recap in the output format below.
 
 ### Highlight Prioritization
 
-When selecting the top 3-5 highlights, prioritize:
+When selecting the top 3 highlights, prioritize:
 
-- Shipped work: merged PRs, completed deliverables, documents finalized
-- Key decisions made in meetings or email threads
-- Collaboration patterns: who the user worked with most, cross-team interactions
-- Major document deliverables (presentations, strategy docs, Loop pages)
-- Significant GitHub contributions (new repos, large PRs, issue resolutions)
+1. Deliverable pipelines: work that flowed across multiple tools and resulted in something shared (meetings to analysis to docs to shared)
+2. Shipped work: completed deliverables, documents finalized, prototypes built -- focus on what was produced, not which tool was used
+3. Key decisions that changed direction or unblocked work
+4. V-team and cross-org contributions: strategy alignment, working group outcomes -- these represent influence work
+5. Collaboration patterns: who the user worked with most, cross-team work
 
 ### Data Sources
 
 #### 1. Work Activity (WorkIQ / Microsoft 365)
 
-Query via `WorkIQ-ask_work_iq` for:
+Query via WorkIQ-ask_work_iq for:
 
-- **Meetings:** meetings attended, key topics, decisions made
-- **Email:** important emails sent and received, threads with activity
-- **Teams messages:** notable chat and channel conversations
-- **Documents:** files created or significantly edited (docs, PowerPoint, Loop pages)
-- **Collaboration patterns:** who the user interacted with most across meetings, email, and chat
+- Meetings: topics, key decisions, participants. Specifically call out v-team, working group, or cross-org sync meetings.
+- Email: important emails sent and received, including newsletters and group updates.
+- Teams messages: notable chat and channel conversations.
+- Documents: files created or significantly edited (Word, PowerPoint, Loop pages).
+- Collaboration patterns: who the user interacted with most across meetings, email, and chat.
+
+Note: Loop page edits are difficult to attribute reliably through WorkIQ. The skill can reference Loop content but cannot prove authorship of specific edits.
 
 #### 2. GitHub Activity
 
 Query via GitHub MCP tools (authenticated user auto-detected):
 
-- **Pull Requests:** opened, reviewed, or merged
-- **Issues:** filed or resolved
-- **Commits:** significant commits across repos
-- **Repos:** which repositories had the most activity
+- Discover active repos via search_repositories (pushed) and search_pull_requests/search_issues (authored).
+- Collect commits per repo, read commit messages to understand what work was done.
+- Focus on what repos are about (from READMEs and commit messages), not commit counts.
 
-#### 3. Local Work Context (Optional)
+#### 3. Azure DevOps Activity
 
-Users may optionally point the skill to a local folder of markdown/work files (e.g., `~/_projects/workiq`) to provide additional context about their projects and priorities. This helps the skill produce more relevant recaps by understanding what the user is working on.
+If an ADO MCP server is available, query work items updated by the user. If not, fall back to WorkIQ. If neither returns ADO data, omit silently.
 
-- Scan for README.md and other markdown files to understand project structure
-- Use this context to enrich highlights (e.g., connecting a meeting to a known project)
-- This is optional — the skill works without it
+#### 4. Local Work Context (Optional)
 
-> **Background:** The AI agents landscape is evolving quickly. Many users work across multiple surfaces — M365 Copilot (work/web), GitHub Copilot CLI, local files — and increasingly bridge between them (e.g., copying Office content to markdown for CLI-based workflows and colleague sharing). The skill should accommodate this hybrid workflow without assuming any single tool is the canonical source of truth.
+Users may optionally point the skill to a local folder of markdown files to provide additional context about their projects. Scan top-level and one-deep READMEs only. Use for enrichment, not as a data source.
 
 ### Output Format
 
 #### Top Highlights
-- 3–5 most significant accomplishments or activities from the period
-- Lead with the single biggest item
+- 3 bullets in "outcome + consequence" format
+- Merge related items rather than listing separately
+- Lead with the single biggest accomplishment
 
-#### Work & Collaboration
-- Summary of meetings, emails, Teams messages, and documents from WorkIQ
-- Call out key meetings, decisions, or collaborations
+#### Key Decisions
+- Decisions that changed direction or unblocked work
+- Consolidate related decisions into one item
+- Each item names the forum and the outcome
+- Omit if no clear decisions were made
 
-#### GitHub Activity
-- Summary of PRs (opened/merged/reviewed), issues (opened/closed), and commits
-- Include specific numbers and repo names
+#### Deliverables
+- What was produced and shared, regardless of which tool it lives in
+- Each item includes: what it is, parenthetical date, primary collaborator or target audience
+- GitHub repos described by purpose (from README), not commit counts
+- Drop trivial items (empty repos, routine maintenance)
 
-#### By the Numbers
-Quick stats:
-- Meetings attended
-- Emails sent
-- PRs opened / merged / reviewed
-- Issues opened / closed
-- Commits pushed
+#### Collaboration
+- One short paragraph
+- Key people and how work happened (async channels, working sessions)
+- Meetings and commits are signals, not achievements
 
-## Tone & Style
+## Tone and Style
 
 - Driven by the user's copilot-instructions.md: the skill respects whatever communication style the user has configured.
 - Defaults (when no user style is set):
-  - Concise: Bullet points and short sentences. This is a recap, not a report.
-  - Specific: Use real titles, numbers, repo names, and people's names from the data.
-  - Positive: Focus on accomplishments and progress. Frame quiet periods as focus time.
-  - Use actual numbers: "Merged 4 PRs across 2 repos" beats "busy week on GitHub."
-- Backward-looking only: No action items or forward-looking suggestions.
+  - Concise: bullet points and short sentences. This is a recap, not a report.
+  - Specific: use real titles, repo names, and people's names from the data.
+  - Positive: focus on accomplishments and progress. Frame quiet periods as focus time.
+  - Use actual numbers where meaningful, with context.
+- Backward-looking only: no action items or forward-looking suggestions.
 
 ## Error Handling
 
 - If WorkIQ is unavailable or returns errors, skip and note: "Work activity from Microsoft 365 was unavailable for this period."
+- If ADO MCP is unavailable, fall back to WorkIQ. If neither returns data, omit silently.
 - If GitHub returns no activity, note: "No GitHub activity detected for this period."
-- If LinkedIn (stretch) is unavailable, silently omit the section.
-- Always deliver a recap even with partial data. Summarize what's available and note what was unavailable.
+- Always deliver a recap even with partial data.
 
 ## Non-Goals
 
 - No forward-looking action items or follow-ups
-
-## Stretch Goals
-
-- LinkedIn activity: Posts published, engagement stats. Only include if LinkedIn MCP tools are available; skip gracefully if not.
+- No LinkedIn integration (stretch goal, not implemented)
