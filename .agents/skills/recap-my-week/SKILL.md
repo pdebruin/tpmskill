@@ -196,8 +196,17 @@ If no clear decisions were made, omit this section.
 What was produced and shared during the period, regardless of which tool
 it lives in. This replaces separate "documents" and "GitHub" sections.
 
-For documents and presentations: name the deliverable and note who it was
-shared with or what it enabled.
+Each deliverable should include:
+- What it is and why it matters
+- A parenthetical date or date range (e.g., "Apr 2-10")
+- The primary collaborator or target audience — one name or one group,
+  not the full distribution list. Use recipient count only where it
+  signals reach (e.g., a newsletter sent to ~40 people).
+
+Good: "learn-mcp-foundry-local: local AI doc assistant using Foundry
+Local + Learn MCP Server (Apr 10, shared with Azure Essentials group)"
+Bad: "learn-mcp-foundry-local: 2 commits, shared with Ben Brauer,
+Sarah Luck, Tony Korolis, Erik Weis, Sarah Gaspari, Priyanka Wilkins"
 
 For GitHub repos: focus on what the repo is about (from its README and
 commit messages), not commit counts. A new repo that demonstrates a
