@@ -28,9 +28,32 @@ This skill queries two MCP servers for activity data. You need them connected to
 |--------|-----------|-----------------|
 | GitHub | [github/github-mcp-server](https://github.com/github/github-mcp-server) | Commits, PRs, issues |
 | WorkIQ (Microsoft 365) | [microsoft/work-iq-mcp](https://github.com/microsoft/work-iq-mcp) | Emails, meetings, Teams messages, files |
-| Azure DevOps (optional) | ADO MCP server if available | Work items, state transitions |
+| Azure DevOps (optional) | [Remote ADO MCP Server](https://learn.microsoft.com/azure/devops/mcp-server/remote-mcp-server) | Work items, state transitions |
 
 The skill gracefully handles missing sources. If a server is not connected, it notes the gap and summarizes what is available.
+
+### Azure DevOps setup
+
+The remote ADO MCP Server requires no local installation. Add this to your `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "ado-remote-mcp": {
+      "url": "https://mcp.dev.azure.com/{organization}",
+      "type": "http",
+      "headers": {
+        "X-MCP-Toolsets": "wit",
+        "X-MCP-Readonly": "true"
+      }
+    }
+  }
+}
+```
+
+The `wit` toolset is sufficient for the recap skill. Auth is via Microsoft Entra ID.
+
+Note: as of April 2026, the remote ADO MCP Server only supports VS Code and Visual Studio. GitHub Copilot CLI, Claude Code, and other clients are not yet supported because they cannot do Entra OAuth dynamic registration. If you invoke the skill from the CLI, ADO data will be unavailable and the skill will fall back to WorkIQ or skip silently.
 
 ## Optional Setup
 
