@@ -17,7 +17,7 @@ The skill is portable. It does not assume a specific role or hardcode any user i
 Install the skill using the [skills](https://www.npmjs.com/package/skills) CLI:
 
 ```sh
-npx skills add pdebruin/impactskill
+npx skills add pdebruin/tpmskill
 ```
 
 ## Required MCP Servers
